@@ -22,6 +22,12 @@ SonnetDB 的独立 ABP 集成仓库。首期提供 EF Core 适配模块，应用
 
 ## 接入
 
+```sh
+dotnet add package SonnetDB.Abp.EntityFrameworkCore --version 0.1.0
+```
+
+[NuGet.org 包页面](https://www.nuget.org/packages/SonnetDB.Abp.EntityFrameworkCore/0.1.0)
+
 在应用的 EF Core 模块添加依赖：
 
 ```csharp
@@ -60,6 +66,6 @@ dotnet run --project samples/SonnetDB.Abp.Sample -c Release -- ./demo-data
 - ABP Identity、Permission/Setting Management、OpenIddict 的支持需真实模块测试，不从 ASP.NET Core Identity 或仓储测试推导。
 - 不将关系工作单元扩展为跨库、跨模型的原子事务；时序、向量、文档等能力后续单独集成。
 - ABP/EF Core 集成使用运行时模型，不声明 Native AOT 兼容。
-- NuGet 发布由匹配项目版本的 Git tag 触发。发布作业上传通过完整集成测试的包。
+- GitHub Actions 根据匹配项目版本的 Git tag 进入发布作业，需要 NuGet Trusted Publishing 授权。0.1.0 由 NuGet Gallery 接收了主分支 CI 生成的包。
 
 项目布局与下一步见 [ROADMAP](ROADMAP.md)、[架构决策](docs/architecture.md) 和 [HANDOFF](HANDOFF.md)。

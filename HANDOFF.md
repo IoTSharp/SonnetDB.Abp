@@ -4,6 +4,10 @@
 
 - A06 通过 GitHub Ubuntu 的分支和 PR 集成检查，PR #3 已合并到 `main` 的 `d506c442790f01ad5d3af7b429aa3ddf374914ee`。本轮按维护者决定使用 MIT，首包定为 `SonnetDB.Abp.EntityFrameworkCore 0.1.0`，嵌入式支持范围见 README。[PR #3](https://github.com/IoTSharp/SonnetDB.Abp/pull/3)
 - CI 保留 PostgreSQL、BookStore 资源和根解决方案四项检查。集成作业生成唯一适配包，版本 tag 匹配根项目版本时由发布作业下载并上传同一产物。NuGet Trusted Publishing 将工作流身份换为临时发布凭据。
+- PR #4 合并至 `87ebaff6041a228544ef26a074c6dc98505c7617`，该提交的 GitHub CI 22/22 通过。IoTSharp 的 Trusted Publishing 表单未保存策略，首包由 NuGet Gallery 上传同一次 CI 的产物。公开版 0.1.0 可公开还原，nuspec 源码 SHA 与 CI 一致。独立项目使用全新缓存从 NuGet.org 还原后完成 ABP 仓储读写，并确认 DLL 与 CI 产物完全一致，SHA-256 `1fc059d06a1a5def141efa6a6f4b5c86a56549745781a8f497a45ad59f66654e`。本次未推会重复上传 0.1.0 的 tag。[主分支 CI](https://github.com/IoTSharp/SonnetDB.Abp/actions/runs/46285847532) · [公开包](https://www.nuget.org/packages/SonnetDB.Abp.EntityFrameworkCore/0.1.0)
+- NuGet 当前唯一所有者为 MysticBoy。上传表单中选了 IoTSharp，平台登记的仍是 MysticBoy。按授权邀请 IoTSharp 时，NuGet 明确提示组织邮箱尚未验证，邀请未创建。后续 tag 自动发布仍需完成有效的 Trusted Publishing 策略。
+- 清查本地和 GitHub 分支后关闭旧 PR #2。旧 PR 仅有一个未合并提交，其时间迁移的 Up / Down 各 47 项与新迁移完全相同。将有用的旧库备份和回退说明更新进 BookStore Demo。删除 GitHub 上三个已合并分支和一个被替代的分支，并删除本地三个已合并分支。验证临时 PostgreSQL 容器已恢复停止，独立公开包测试数据库已回收。
+- Gitee 首次从公开 GitHub 源导入，默认分支为 `main`。首次回读，两端均指向 `87ebaff6041a228544ef26a074c6dc98505c7617`，仅有 `main`。[Gitee 仓库](https://gitee.com/IoTSharp/SonnetDB.Abp)
 
 ## 2026-11-30 A06 / ABP 11 与 SonnetDB 5.2.0
 

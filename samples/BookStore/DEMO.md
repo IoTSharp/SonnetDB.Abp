@@ -8,6 +8,8 @@
 
 `UseNativeTemporalColumns` 迁移将旧 `DATETIME` 列升级到 `DATETIME2` / `DATETIMEOFFSET`。代表性旧库升级实测保留了账户数据和已有 UTC 时刻。升级后写入的毫秒以下精度在重开数据库后仍可读出。全部管理模块、故障恢复和远程 Server 仍各有验收项。
 
+升级已有库时，停止写入并关闭应用连接，备份完整数据库目录后先用副本演练。执行标准 DbMigrator 后，核对初始迁移及 `UseNativeTemporalColumns` 两条历史、账户登录、时间值、CRUD 和 Passkey，再恢复写入。旧 `DATETIME` 只保存整毫秒。写入过亚毫秒数据后，直接降级该列可能丢失精度，回退应使用升级前的数据库备份和对应版本的应用。
+
 ### 2026-10-14 历史结果
 
 | 检查 | PostgreSQL 完整基线 | SQLite 局部对照 | SonnetDB 4.5.0-preview.ef266.5 |

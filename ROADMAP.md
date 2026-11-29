@@ -42,7 +42,7 @@
 | 26 | A14 | ⬜ | 向量检索接入 | 公开 SonnetDB / Microsoft.Extensions.VectorData 组件接入应用服务；写入、过滤、Top-K、删除、维度错误与重启；真实 embedding 质量另验，合成向量只证明代码路径 |
 | 27 | A15 | ⬜ | 原生属性图接入 | 公开图 API/SQL 接入图应用服务；顶点/边 CRUD、遍历、结果预算、租户权限与重启；保留上游 Graph Beta 标签，不扩大为生产稳定支持 |
 | 28 | A16 | ⬜ | 13 示例与九模型完整应用联合验收 | 13 个官方例子逐项完成 SonnetDB 旅程，九模型均有可操作入口与独立结果；混合请求、权限/租户、错误传播、取消、持久化、恢复和资源回收；本地/Server 分别报告 |
-| 29 | A05 | ⬜ | 上游闭环与适配包交付 | 能力缺口随各步骤立即提交 SonnetDB issue 并复测；核对支持矩阵、版本、文档与 CI。许可证、NuGet 发布及必要 ABP PR 由维护者确定，未经明确请求不发布 |
+| 29 | A05 | 🔄 | 上游闭环与适配包交付 | MIT 首包 `SonnetDB.Abp.EntityFrameworkCore 0.1.0` 已发布并通过独立 NuGet.org 消费验证。后续 tag 自动发布仍需有效的 NuGet Trusted Publishing 策略 |
 
 ### 2026-10 历史推进基线
 
