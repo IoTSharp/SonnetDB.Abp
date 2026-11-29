@@ -1,6 +1,8 @@
 name: CI
 on:
   push:
+    branches: ['**']
+    tags: ['v*']
   pull_request:
 permissions:
   contents: read
@@ -8,6 +10,8 @@ jobs:
   integration:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      version: ${{ steps.version.outputs.value }}
     services:
       postgres:
         image: postgres:17-alpine
@@ -28,6 +32,18 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '11.0.x'
+      - name: Resolve package version
+        id: version
+        shell: bash
+        run: |
+          version=$(dotnet msbuild src/SonnetDB.Abp.EntityFrameworkCore/SonnetDB.Abp.EntityFrameworkCore.csproj -nologo -getProperty:Version)
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            if [[ ! "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ || "$GITHUB_REF_NAME" != "v$version" ]]; then
+              echo '::error::The tag must match the stable package version in Directory.Build.props.'
+              exit 1
+            fi
+          fi
+          echo "value=$version" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v4
         with:
           node-version: '22.x'
@@ -35,11 +51,43 @@ jobs:
       - run: node eng/Copy-BookStoreAssets.cjs
       - run: dotnet restore SonnetDB.Abp.slnx
       - run: dotnet format SonnetDB.Abp.slnx --verify-no-changes --no-restore --severity warn
-      - run: dotnet build SonnetDB.Abp.slnx -c Release --no-restore
+      - run: dotnet build SonnetDB.Abp.slnx -c Release --no-restore -p:ContinuousIntegrationBuild=true
       - run: dotnet test SonnetDB.Abp.slnx -c Release --no-build --no-restore --logger trx --results-directory artifacts/test-results
+      - run: dotnet pack src/SonnetDB.Abp.EntityFrameworkCore -c Release --no-build --no-restore -p:ContinuousIntegrationBuild=true -p:RepositoryCommit="$GITHUB_SHA" -o artifacts/packages
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nuget-package
+          path: artifacts/packages/*.nupkg
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: test-results
           path: artifacts/test-results
           if-no-files-found: ignore
+  publish:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: integration
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+      - uses: actions/download-artifact@v4
+        with:
+          name: nuget-package
+          path: artifacts/packages
+      - name: Sign in to NuGet.org
+        id: nuget
+        uses: NuGet/login@v1
+        with:
+          user: ${{ vars.NUGET_USER }}
+      - name: Publish the tested package
+        env:
+          NUGET_API_KEY: ${{ steps.nuget.outputs.NUGET_API_KEY }}
+          PACKAGE_VERSION: ${{ needs.integration.outputs.version }}
+        run: dotnet nuget push "artifacts/packages/SonnetDB.Abp.EntityFrameworkCore.$PACKAGE_VERSION.nupkg" --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY" --timeout 120

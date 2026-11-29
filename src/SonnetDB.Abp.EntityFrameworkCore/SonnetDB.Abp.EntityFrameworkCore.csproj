@@ -4,6 +4,7 @@
     <Description>SonnetDB 的 ABP Entity Framework Core 集成，提供模块声明、Provider 配置与工作单元连接复用。</Description>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <PackageReadmeFile>PackageReadme.md</PackageReadmeFile>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageTags>sonnetdb;abp;entity-framework-core;database</PackageTags>
   </PropertyGroup>
   <ItemGroup>
@@ -14,5 +15,6 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="PackageReadme.md" Pack="true" PackagePath="/" />
+    <None Include="../../LICENSE" Pack="true" PackagePath="/" />
   </ItemGroup>
 </Project>
