@@ -26,8 +26,11 @@ var result = 1;
 try
 {
     await using var context = new ContractContext(args[0], args[1], directory);
-    Console.WriteLine("DDL " + context.Database.GenerateCreateScript());
-    await context.Database.EnsureCreatedAsync(deadline.Token);
+    if (args[1] != "idempotent-script")
+    {
+        Console.WriteLine("DDL " + context.Database.GenerateCreateScript());
+        await context.Database.EnsureCreatedAsync(deadline.Token);
+    }
     await RunAsync(context, args[1], deadline.Token);
     Console.WriteLine($"PASS {args[0]} {args[1]} {clock.Elapsed.TotalSeconds:F2}s");
     result = 0;
@@ -78,15 +81,7 @@ static async Task RunAsync(ContractContext context, string scenario, Cancellatio
     }
     if (scenario == "idempotent-script")
     {
-        var script = context.GetService<IMigrator>().GenerateScript(options: MigrationsSqlGenerationOptions.Idempotent | MigrationsSqlGenerationOptions.NoTransactions);
-        Console.WriteLine("IDEMPOTENT SCRIPT " + script);
-        var statements = script.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        Require(statements.Length is > 0 and <= 16, "Controlled minimal migration script must contain at most sixteen statements.");
-        foreach (var statement in statements) { await context.Database.ExecuteSqlRawAsync(statement, token); }
-        Console.WriteLine("FIRST SCRIPT EXECUTION PASSED");
-        foreach (var statement in statements) { await context.Database.ExecuteSqlRawAsync(statement, token); }
-        Require((await context.GetService<IHistoryRepository>().GetAppliedMigrationsAsync(token)).Count == 1,
-            "An accepted idempotent script must safely replay and retain one history row.");
+        await CheckMigrationScriptsAsync(context, token);
         return;
     }
     if (scenario == "history")
@@ -280,6 +275,68 @@ static async Task RunAsync(ContractContext context, string scenario, Cancellatio
     Require(await context.Books.CountAsync(book => book.Name == "updated", token) == 1, "Book update must persist.");
 }
 
+static async Task CheckMigrationScriptsAsync(ContractContext context, CancellationToken token)
+{
+    var migrator = context.GetService<IMigrator>();
+    MigrationsSqlGenerationOptions[] idempotentOptions =
+    [
+        MigrationsSqlGenerationOptions.Idempotent,
+        MigrationsSqlGenerationOptions.Idempotent | MigrationsSqlGenerationOptions.NoTransactions
+    ];
+    foreach (var options in idempotentOptions)
+    {
+        token.ThrowIfCancellationRequested();
+        try
+        {
+            _ = migrator.GenerateScript(options: options);
+            throw new InvalidOperationException($"CONTRACT FAILED: {context.Provider} returned a script for {options}.");
+        }
+        catch (NotSupportedException exception)
+        {
+            if (context.Provider == "SonnetDB")
+            {
+                Require(exception.Message.Contains("Idempotent", StringComparison.Ordinal) &&
+                    exception.Message.Contains("迁移历史", StringComparison.Ordinal),
+                    "SonnetDB must explain that idempotent scripts require migration history conditions.");
+            }
+            Console.WriteLine($"EXPECTED SCRIPT REJECTION {options}: {exception.Message}");
+        }
+    }
+
+    var script = migrator.GenerateScript(options: MigrationsSqlGenerationOptions.NoTransactions);
+    Require(script.Contains("A06MigrationProbe", StringComparison.Ordinal) &&
+        script.Contains(MinimalMigration.MigrationId, StringComparison.Ordinal),
+        "Ordinary script must contain the migration table and history entry.");
+    // 仅拆分此最小迁移的受控 SQL，其中字符串值不含分号。
+    var statements = script.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+    Require(statements.Length is > 0 and <= 16, "Controlled minimal migration script must contain at most sixteen statements.");
+    foreach (var statement in statements)
+    {
+        await context.Database.ExecuteSqlRawAsync(statement, token);
+    }
+    await RequireAppliedMigrationAsync(context, token);
+    Console.WriteLine("ORDINARY SCRIPT APPLIED");
+
+    var migrateDirectory = Path.Combine(context.DirectoryPath, "migrate");
+    Directory.CreateDirectory(migrateDirectory);
+    await using var migrateContext = new ContractContext(context.Provider, context.Scenario, migrateDirectory);
+    await migrateContext.Database.MigrateAsync(token);
+    await RequireAppliedMigrationAsync(migrateContext, token);
+    await migrateContext.Database.ExecuteSqlRawAsync("INSERT INTO \"A06MigrationProbe\" (\"Id\") VALUES (41)", token);
+    await migrateContext.Database.MigrateAsync(token);
+    await RequireAppliedMigrationAsync(migrateContext, token);
+    var values = await migrateContext.Database.SqlQueryRaw<long>("SELECT \"Id\" AS \"Value\" FROM \"A06MigrationProbe\"").ToListAsync(token);
+    Require(values is [41L], "The second MigrateAsync must preserve the row written after the first migration.");
+    Console.WriteLine("SEQUENTIAL MIGRATE APPLIED TWICE");
+}
+
+static async Task RequireAppliedMigrationAsync(ContractContext context, CancellationToken token)
+{
+    var history = await context.GetService<IHistoryRepository>().GetAppliedMigrationsAsync(token);
+    Require(history.Count == 1 && history[0].MigrationId == MinimalMigration.MigrationId,
+        "Migration history must contain exactly one row for the minimal migration.");
+}
+
 static void Require(bool condition, string message)
 {
     if (!condition) { throw new InvalidOperationException("CONTRACT FAILED: " + message); }
@@ -394,9 +451,11 @@ internal sealed class SecurityLog { public Guid Id { get; set; } public string M
 internal sealed class PasswordHistory { public Guid Id { get; set; } public DateTimeOffset CreatedAt { get; set; } public DateTimeOffset? LockoutEnd { get; set; } }
 
 [DbContext(typeof(ContractContext))]
-[Migration("202610110002_A06Minimal")]
+[Migration(MinimalMigration.MigrationId)]
 internal sealed class MinimalMigration : Migration
 {
+    internal const string MigrationId = "202610110002_A06Minimal";
+
     protected override void Up(MigrationBuilder migrationBuilder)
     {
         migrationBuilder.CreateTable("A06MigrationProbe", columns: table => new { Id = table.Column<long>(nullable: false) },

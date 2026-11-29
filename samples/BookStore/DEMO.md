@@ -2,7 +2,13 @@
 
 对应第一批 13 个官方示例中的 **S01**，迁移任务为 ROADMAP 的 **A06**；完整清单和逐例进度见 [示例索引](../README.md)。这个原 SQL Server 项目已纳入根解决方案，并通过本仓库模块接入 SonnetDB。来源与改动见 UPSTREAM.md，业务、Razor 页面和 ABP 模块沿用官方示例。所有 C# 依赖固定在根 Directory.Packages.props，无引擎源码依赖。
 
-## 当前状态（2026-10-14）
+## 当前状态（2026-11-30）
+
+当前运行依赖为 ABP 11.0.0、EF Core 11.0.0、LeptonX Lite 6.0.0 和 NuGet.org 的 SonnetDB.EntityFrameworkCore 5.2.0。新库的标准迁移、重复初始化、账户 HTTP、CRUD、分页、宿主重建和真实 Passkey 存储回归均已通过。
+
+`UseNativeTemporalColumns` 迁移将旧 `DATETIME` 列升级到 `DATETIME2` / `DATETIMEOFFSET`。代表性旧库升级实测保留了账户数据和已有 UTC 时刻。升级后写入的毫秒以下精度在重开数据库后仍可读出。全部管理模块、故障恢复和远程 Server 仍各有验收项。
+
+### 2026-10-14 历史结果
 
 | 检查 | PostgreSQL 完整基线 | SQLite 局部对照 | SonnetDB 4.5.0-preview.ef266.5 |
 | --- | --- | --- | --- |
@@ -20,7 +26,7 @@
 
 ## PostgreSQL 完整 Demo 运行
 
-需要 .NET 10、Node.js/npm 和 PostgreSQL。本机已创建的 Demo 容器名为 sonnetdb-abp-a06-postgres，端口 127.0.0.1:54381；任务结束停止容器，数据保留。首次在其他机器运行可创建同等本地服务，也可用自有 PostgreSQL 修改连接串。无需全局 ABP CLI。
+需要 .NET 11、Node.js/npm 和 PostgreSQL。本机 Demo 容器为 sonnetdb-abp-a06-postgres，端口 127.0.0.1:54381。任务结束时停止容器并保留数据。首次在其他机器运行可创建同等本地服务，也可用自有 PostgreSQL 修改连接串。无需全局 ABP CLI。
 
 ```powershell
 # Windows 必须使用 PowerShell 7。
@@ -49,7 +55,7 @@ SQLite 可通过 Database:Provider=Sqlite 和一个绝对文件连接串验证�
 
 应用 EF 模块依赖本仓库 SonnetDbAbpEntityFrameworkCoreModule，配置使用 Database:Provider=SonnetDB、ConnectionStrings:Default=Data Source=一个独立目录。Provider 选择只影响数据库接线，不替换标准仓储、Identity 或授权。
 
-在仓库根目录执行下面的目标数据库入口；显式使用绝对目录，确保 Migrator 和 Web 对接同一个库。固定修复包和标准迁移已纳入仓库，前端资源与构建准备沿用上文命令。
+在仓库根目录执行下面的入口。显式使用绝对目录，确保 Migrator 和 Web 对接同一个库。依赖从 NuGet.org 还原。前端资源与构建准备沿用上文命令。
 
 ```powershell
 $demoSonnetDirectory = [IO.Path]::GetFullPath((Join-Path (Get-Location) 'artifacts/bookstore-sonnetdb'))

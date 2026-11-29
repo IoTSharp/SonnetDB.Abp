@@ -1,8 +1,10 @@
 # A06 SonnetDB 迁移缺口与 issue 回执
 
+2026-11-29 复验：公开稳定版 SonnetDB 5.2.0 配合 EF Core 11.0.0 已通过 #270–#272 的嵌入式独立合同。#273 中两种幂等选项均明确拒绝，普通脚本和顺序重复迁移均通过。#266 的完整 BookStore IdentityUserStore Passkey 路径已用新组合重新验证。下面保留 4.0.0 的原始问题、证据与上报记录。[当前 Demo](../../samples/BookStore/DEMO.md)
+
 日期：2026-10-11（Asia/Shanghai）。使用公开 NuGet `SonnetDB.EntityFrameworkCore 4.0.0` 与 EF Core `10.0.12`，独立非 JSON 模型在本地嵌入式数据库实际执行。三个子智能体分别审查模型、应用合同和现有 issue；主智能体集中执行数据库探测、复核独立复现并发布。没有修改引擎、ABP 框架或删除官方模块。
 
-## 需要 SonnetDB 修复的已证缺口
+## 公开 4.0.0 的已证缺口
 
 | issue | 已证现象与 A06 影响 | 优先边界 | 完整独立正文 |
 | --- | --- | --- | --- |

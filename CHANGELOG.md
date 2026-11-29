@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Changed
+
+- A06：更新到 ABP 11.0.0、.NET 和 EF Core 11、LeptonX Lite 6.0.0 及 NuGet.org 稳定版 SonnetDB.EntityFrameworkCore 5.2.0。BookStore 使用匹配 EF Core 11 的 Npgsql Provider 11.0.0。
+- A06：为 BookStore 增加 SonnetDB 标准迁移 `UseNativeTemporalColumns`。旧 `DATETIME` 列升级到 Provider 当前的 `DATETIME2` / `DATETIMEOFFSET`，解决 Identity 种子等路径的时间精度不匹配。原初始迁移和历史 ID 继续用于已有数据库。
+- A06：修正 #273 的合同预期，验证两种幂等脚本选项均明确拒绝，以及普通脚本和顺序重复迁移可执行。
+
 ### Added
 
 - A06 / SonnetDB #266：固定公开 `SonnetDB.EntityFrameworkCore 4.5.0-preview.ef266.5`，补入官方完整模型的标准 SonnetDB 初始迁移与快照，增加账户 HTTP 和真实 IdentityUserStore Passkey 存储回归。公开包内容与已批准 CI 原包匹配，JSON 模型/迁移与实际应用验收分列；A06 全部模块、其它问题和恢复仍独立推进。

@@ -1,20 +1,22 @@
 # ROADMAP
 
-更新：2026-10-11。主线是先把选定的 ABP 官方示例完整纳入本仓库，再按顺序逐个迁移到 SonnetDB，最终完成九种原生模型涉及的组件适配。
+更新于 2026-11-30。主线是按顺序迁移已入库的 ABP 官方示例，逐项验证九种原生模型涉及的组件适配。
 
-第一批固定为 **13 个官方示例**，源码导入 **13/13 ✅**，完整 SonnetDB 迁移验收仍为 **0/13**。BookStore 已固定公开 JSON 修复包并通过标准初始迁移、账户 HTTP 与 Passkey 存储回归，A06 的全部模块、升级和恢复仍单独推进；另外 12 个仅导入源码，尚未迁移、构建或运行。来源均固定为 abp-samples 提交 97bc6ddfbc491843ddcd101342ce10e088c1d0d6。完整目录索引见 [samples/README.md](samples/README.md)。
+第一批固定为 **13 个官方示例**，源码导入 **13/13 ✅**，完整 SonnetDB 迁移验收为 **0/13**。BookStore 当前跟随 ABP 11.0.0 和公开 SonnetDB 5.2.0。其余 12 项保留原始源码，分别进入对应的迁移任务后再纳入构建和运行。来源为 abp-samples 提交 `97bc6ddfbc491843ddcd101342ce10e088c1d0d6`。[官方示例索引](samples/README.md)
 
 状态：✅ 已完成并有验证证据；🔄 正在进行；⬜ 待开展；⛔ 已复现并受上游能力缺口阻塞。编号是稳定任务 ID，第一列序号是当前推进顺序，调整顺序不重新编号。计划、编译通过和引擎已有某能力都不能标成适配完成。
 
 ## 推进顺序
 
-2026-10-14：A06 已固定公开 `4.5.0-preview.ef266.5`，JSON 模型5项检查、标准初始迁移与本地账户/Passkey回归通过；迁移文件和两项回归已纳入源码。#266 的公共包消费与其余 #270–#273 合同、全部模块、升级/恢复分别验收，A06 保持进行中，完整示例统计不因此扩大。
+首发候选为 `SonnetDB.Abp.EntityFrameworkCore`，范围是 `net11.0` 的嵌入式关系存储、ABP Repository 和 UOW。A06 负责 BookStore 的正式依赖和迁移验证。A05 管理发布候选、许可证和公开 NuGet 交付。全部管理模块、远程 Server、故障恢复及其他模型按各自任务验收。
+
+5.2.0 已重新验证 #270 的字面量筛选、#271 的两类二进制查询及 #272 的命名外键移除。#273 的合同包括拒绝两个幂等脚本选项、实际执行普通脚本与顺序重复迁移。旧 `DATETIME` 模式通过新增 EF 迁移升级到 `DATETIME2` 和 `DATETIMEOFFSET`。完整验证见 [BookStore Demo](samples/BookStore/DEMO.md)。
 
 | 顺序 | 编号 | 状态 | 任务 | 完成条件 |
 | --- | --- | --- | --- | --- |
 | 01 | A01 | ✅ | 独立仓库与关系型 EF Core 配置桥接 | 默认/指定 DbContext、动态连接串、ExistingConnection 复用；8 项真实本地仓储/UOW/过滤测试、控制台样例与初始化 CI 通过。仅此范围完成，不能代表完整 Web 应用或九模型完成 |
 | 02 | A17 | ✅ | 第一批 13 个官方示例清单、来源与完整源码入库 | S01 BookStore 原 195 文件已在仓库；新增 S02–S13 共 1662 原文件，逐文件核对原始 Git blob 与复制 SHA-256，保留 MIT 许可证、来源与迁移记录。只完成导入，不代表构建或兼容 |
-| 03 | A06 | 🔄 | S01 BookStore：SQL Server 官方应用迁移到 SonnetDB | 公开 4.5.0-preview.ef266.5 下 JSON 模型、标准初始/重复迁移、账户 HTTP 与 Passkey 存储通过；保留官方模块。#270–#273 独立合同、全部 Administration、升级/脚本及恢复不因此关闭 |
+| 03 | A06 | 🔄 | S01 BookStore：SQL Server 官方应用迁移到 SonnetDB | ABP 11.0.0 / SonnetDB 5.2.0 的本地初始与重复迁移、账户 HTTP、Passkey 存储及 #270–#273 已复测。全部 Administration、完整脚本部署和故障恢复待验 |
 | 04 | A18 | ⬜ | S02 EfCoreJSONColumnDemo 迁移 | 固定依赖后先建立 JSON 列参照；用 SonnetDB 验证 owned/complex JSON 聚合、嵌套/数组/null、查询、更新、迁移和回滚。共享 #266 需求，但本示例未经运行，不能预写已复现或完成 |
 | 05 | A19 | ⬜ | S03 EfCoreMigrationDemo 迁移 | 保留官方迁移流程；SonnetDB 首次、重复与增量迁移、种子和数据保留通过；迁移生成与实际执行分别验收 |
 | 06 | A20 | ⬜ | S04 MultipleDbContext 迁移 | 完整示例多 DbContext 的仓储、同库连接/事务复用、各迁移和共同回滚；跨库边界单独说明，不从 A01 的小型测试推导 |
@@ -42,6 +44,10 @@
 | 28 | A16 | ⬜ | 13 示例与九模型完整应用联合验收 | 13 个官方例子逐项完成 SonnetDB 旅程，九模型均有可操作入口与独立结果；混合请求、权限/租户、错误传播、取消、持久化、恢复和资源回收；本地/Server 分别报告 |
 | 29 | A05 | ⬜ | 上游闭环与适配包交付 | 能力缺口随各步骤立即提交 SonnetDB issue 并复测；核对支持矩阵、版本、文档与 CI。许可证、NuGet 发布及必要 ABP PR 由维护者确定，未经明确请求不发布 |
 
+### 2026-10 历史推进基线
+
+2026-10-14：A06 使用公开 `4.5.0-preview.ef266.5` 通过五项 JSON 模型检查、标准初始迁移与本地账户及 Passkey 回归。旧依赖验证和公开包来源见 [HANDOFF](HANDOFF.md)。
+
 本次继续 A06，按模型、HTTP 旅程和 CI 三个互不重叠的范围使用子智能体审查与实现，主智能体集中验证。2026-10-11 回读 NuGet 后，公开 SonnetDB.EntityFrameworkCore 仍为 4.0.0，#266 仍 open；同包重新执行纯 Provider 复现和完整官方迁移生成，仍在 JSON 容器存储类型处失败。新增实际 Passkey 的 Owned JSON 模型复现与有界复测入口，详见 [A06 复测记录](docs/issues/A06-ef-json-columns.md)。原 main 的 GitHub CI 37922480045 已回读为 success，仅覆盖既有基线，不代表完整 SonnetDB 应用通过。
 
 A17 源码入库已完成。当前首个迁移任务仍为 A06；A01 为历史完成项，原 A01–A16 ID 均保留。后续 S02–S13 各有 A18–A29 迁移任务，按顺序推进；受阻时记录 issue，可继续不依赖该缺口的下一项。每次实现归属明确任务 ID，同步 CHANGELOG、HANDOFF 和验证记录。
@@ -52,7 +58,7 @@ A17 源码入库已完成。当前首个迁移任务仍为 A06；A01 为历史�
 
 | 顺序 | 示例 | 本仓库目录 | 原文件数 | 源码导入 | SonnetDB 迁移 | 任务 |
 | --- | --- | --- | --- | --- | --- | --- |
-| S01 | BookStore-Mvc-EfCore | [samples/BookStore](samples/BookStore/DEMO.md) | 195 | ✅ | 🔄 公开包 JSON 与初始应用路径通过 | A06 |
+| S01 | BookStore-Mvc-EfCore | [samples/BookStore](samples/BookStore/DEMO.md) | 195 | ✅ | 🔄 ABP 11 / SonnetDB 5.2.0 本地账户、迁移和 Passkey 路径通过 | A06 |
 | S02 | EfCoreJSONColumnDemo | [源码与记录](samples/official/EfCoreJSONColumnDemo/ADAPTATION.md) | 142 | ✅ | ⬜ | A18 |
 | S03 | EfCoreMigrationDemo | [源码与记录](samples/official/EfCoreMigrationDemo/ADAPTATION.md) | 135 | ✅ | ⬜ | A19 |
 | S04 | MultipleDbContext | [源码与记录](samples/official/MultipleDbContext/ADAPTATION.md) | 254 | ✅ | ⬜ | A20 |
