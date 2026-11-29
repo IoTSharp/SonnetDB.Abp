@@ -2,7 +2,7 @@
 
 SonnetDB 的独立 ABP 集成仓库。首期提供 EF Core 适配模块，应用继续使用 ABP 的 DbContext、默认仓储、工作单元与数据过滤。
 
-首期本地接线已实现：八项真实数据库集成测试通过，控制台样例可以使用 ABP 标准仓储写入和读取。测试结果与未验边界见 [兼容性记录](docs/compatibility.md)。尚未发布适配层 NuGet 包，也未提交 ABP 上游 PR。
+首期本地接线已实现。八项真实数据库集成测试通过，控制台样例可以使用 ABP 标准仓储写入和读取。测试结果与支持范围见 [兼容性记录](docs/compatibility.md)。本仓库适配层采用 [MIT 许可证](LICENSE)，导入的官方示例附有各自的上游许可证。
 
 当前主线为官方完整应用与九模型适配。A06 已接入 ABP 11 和 NuGet.org 的 SonnetDB 5.2.0。BookStore 使用标准 EF 迁移、账户 HTTP 和真实 Passkey 存储验证本地关系型接入，并保留 PostgreSQL 基线与 SQLite 局部对照。当前验收范围见 [BookStore Demo](samples/BookStore/DEMO.md) 和 [ROADMAP](ROADMAP.md)。
 
@@ -60,6 +60,6 @@ dotnet run --project samples/SonnetDB.Abp.Sample -c Release -- ./demo-data
 - ABP Identity、Permission/Setting Management、OpenIddict 的支持需真实模块测试，不从 ASP.NET Core Identity 或仓储测试推导。
 - 不将关系工作单元扩展为跨库、跨模型的原子事务；时序、向量、文档等能力后续单独集成。
 - ABP/EF Core 集成使用运行时模型，不声明 Native AOT 兼容。
-- 适配层许可证与正式发布策略待维护者确定；本轮不自动发布 NuGet。
+- NuGet 发布由匹配项目版本的 Git tag 触发。发布作业上传通过完整集成测试的包。
 
 项目布局与下一步见 [ROADMAP](ROADMAP.md)、[架构决策](docs/architecture.md) 和 [HANDOFF](HANDOFF.md)。

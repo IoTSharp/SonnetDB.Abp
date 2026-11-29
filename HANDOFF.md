@@ -1,5 +1,10 @@
 # SonnetDB.Abp 交接记录
 
+## 2026-11-30 A05 / EF Core 首发
+
+- A06 通过 GitHub Ubuntu 的分支和 PR 集成检查，PR #3 已合并到 `main` 的 `d506c442790f01ad5d3af7b429aa3ddf374914ee`。本轮按维护者决定使用 MIT，首包定为 `SonnetDB.Abp.EntityFrameworkCore 0.1.0`，嵌入式支持范围见 README。[PR #3](https://github.com/IoTSharp/SonnetDB.Abp/pull/3)
+- CI 保留 PostgreSQL、BookStore 资源和根解决方案四项检查。集成作业生成唯一适配包，版本 tag 匹配根项目版本时由发布作业下载并上传同一产物。NuGet Trusted Publishing 将工作流身份换为临时发布凭据。
+
 ## 2026-11-30 A06 / ABP 11 与 SonnetDB 5.2.0
 
 - 从已合入 PR #1 的 `origin/main`（`841567fd963621a8656a904121462234c6c80c0e`）建立本地 `codex/a06-abp11-sonnetdb52`。三个子智能体分别负责 ABP 官方依赖与主题、SonnetDB 公共包及数据库合同、首发候选的独立消费验收。工作区包含本轮修改及两个新增 EF 迁移文件，尚无提交、推送或新分支远端 CI。

@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-11-30
+
+### Added
+
+- A05：为首发 EF Core 适配包声明 MIT 许可证，并通过 GitHub Actions 验证、打包及发布与版本匹配的 tag。
+
 ### Changed
 
 - A06：更新到 ABP 11.0.0、.NET 和 EF Core 11、LeptonX Lite 6.0.0 及 NuGet.org 稳定版 SonnetDB.EntityFrameworkCore 5.2.0。BookStore 使用匹配 EF Core 11 的 Npgsql Provider 11.0.0。
