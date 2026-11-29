@@ -4,7 +4,7 @@ SonnetDB 的独立 ABP 集成仓库。首期提供 EF Core 适配模块，应用
 
 首期本地接线已实现：八项真实数据库集成测试通过，控制台样例可以使用 ABP 标准仓储写入和读取。测试结果与未验边界见 [兼容性记录](docs/compatibility.md)。尚未发布适配层 NuGet 包，也未提交 ABP 上游 PR。
 
-当前主线为官方完整应用与九模型适配，顺序和表情状态见 [ROADMAP](ROADMAP.md)。固定来源的 [BookStore 完整 Demo](samples/BookStore/DEMO.md) 已使用公开 SonnetDB 修复包完成 JSON 模型、标准初始迁移、账户 HTTP 和 Passkey 存储回归；保留 PostgreSQL 基线与 SQLite 局部对照。[#266 消费验收](docs/issues/A06-ef-json-columns.md)与全部 Administration、升级恢复及其它模型验收分别记录，A06 仍在推进。
+当前主线为官方完整应用与九模型适配。A06 已接入 ABP 11 和 NuGet.org 的 SonnetDB 5.2.0。BookStore 使用标准 EF 迁移、账户 HTTP 和真实 Passkey 存储验证本地关系型接入，并保留 PostgreSQL 基线与 SQLite 局部对照。当前验收范围见 [BookStore Demo](samples/BookStore/DEMO.md) 和 [ROADMAP](ROADMAP.md)。
 
 第一批 [13 个官方示例](samples/README.md) 已全部纳入仓库，先导入、后逐个迁移；新增的 12 项保留完整原始源码与许可证，尚未构建/运行或纳入根解决方案。路线图分别记录源码导入与 SonnetDB 迁移状态，完整迁移验收目前为 0/13。
 
@@ -12,10 +12,11 @@ SonnetDB 的独立 ABP 集成仓库。首期提供 EF Core 适配模块，应用
 
 | 组件 | 版本 |
 | --- | --- |
-| .NET | 10，SDK 10.0.100 起，latestMinor |
-| ABP | 10.7.0 |
-| EF Core | 10.0.12 |
-| SonnetDB.EntityFrameworkCore | 4.5.0-preview.ef266.5，公开 NuGet 修复预览包 |
+| .NET | 11，SDK 11.0.100 起 |
+| ABP | 11.0.0 |
+| EF Core | 11.0.0 |
+| SonnetDB.EntityFrameworkCore | 5.2.0，NuGet.org 稳定版 |
+| BookStore LeptonX Lite | 6.0.0，NuGet 与 npm |
 
 本仓库不依赖旁边 SonnetDB 的源码或未提交改动。通用引擎和 Provider 修复回 [SonnetDB](https://github.com/IoTSharp/SonnetDB) 单独处理。
 
@@ -55,7 +56,7 @@ dotnet run --project samples/SonnetDB.Abp.Sample -c Release -- ./demo-data
 
 ## 边界
 
-- 首期以本地嵌入式关系存储为验收对象。远程 Server、独立租户数据库、标准迁移和 ABP 内置模块仍需各自验收。
+- 首期以本地嵌入式关系存储为验收对象。远程 Server、独立租户数据库、全部 ABP 内置模块及故障恢复各有独立验收项。
 - ABP Identity、Permission/Setting Management、OpenIddict 的支持需真实模块测试，不从 ASP.NET Core Identity 或仓储测试推导。
 - 不将关系工作单元扩展为跨库、跨模型的原子事务；时序、向量、文档等能力后续单独集成。
 - ABP/EF Core 集成使用运行时模型，不声明 Native AOT 兼容。

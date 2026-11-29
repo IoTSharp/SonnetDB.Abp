@@ -9,7 +9,7 @@
 
 | 顺序 | 官方例子 | 目标与迁移入口 | 导入 | SonnetDB 迁移 | 任务 |
 | --- | --- | --- | --- | --- | --- |
-| S01 | BookStore-Mvc-EfCore | [完整 MVC/EF 书店、Identity 与模块](BookStore/DEMO.md) | ✅ | 🔄 JSON 与初始应用路径通过 | A06 |
+| S01 | BookStore-Mvc-EfCore | [完整 MVC/EF 书店、Identity 与模块](BookStore/DEMO.md) | ✅ | 🔄 ABP 11 / SonnetDB 5.2.0 的本地迁移、账户与 Passkey 路径通过 | A06 |
 | S02 | EfCoreJSONColumnDemo | [JSON 列](official/EfCoreJSONColumnDemo/ADAPTATION.md) | ✅ | ⬜ | A18 |
 | S03 | EfCoreMigrationDemo | [标准数据库迁移](official/EfCoreMigrationDemo/ADAPTATION.md) | ✅ | ⬜ | A19 |
 | S04 | MultipleDbContext | [多 DbContext](official/MultipleDbContext/ADAPTATION.md) | ✅ | ⬜ | A20 |

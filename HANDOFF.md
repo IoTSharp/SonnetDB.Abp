@@ -1,5 +1,15 @@
 # SonnetDB.Abp 交接记录
 
+## 2026-11-30 A06 / ABP 11 与 SonnetDB 5.2.0
+
+- 从已合入 PR #1 的 `origin/main`（`841567fd963621a8656a904121462234c6c80c0e`）建立本地 `codex/a06-abp11-sonnetdb52`。三个子智能体分别负责 ABP 官方依赖与主题、SonnetDB 公共包及数据库合同、首发候选的独立消费验收。工作区包含本轮修改及两个新增 EF 迁移文件，尚无提交、推送或新分支远端 CI。
+- 根解决方案、官方 BookStore 适配与 CI 使用 `net11.0`、.NET SDK 11.0.100、ABP 11.0.0、EF Core 11.0.0 和 NuGet.org 的 SonnetDB.EntityFrameworkCore 5.2.0。BookStore 使用 LeptonX Lite 6.0.0 的 NuGet 和 npm 包，并固定稳定 Npgsql EF Provider 11.0.0 作为 PostgreSQL 对照。SonnetDB Provider/ADO.NET 使用 `net11.0` 资产，Core/Protocol 使用兼容的 `net10.0` 资产，四个包均为 5.2.0。BookStore 保留固定上游来源和 ABP Studio 来源记录。[ABP 官方发布](https://github.com/abpframework/abp/releases/tag/11.0.0) · [SonnetDB 正式发布](https://github.com/IoTSharp/SonnetDB/releases/tag/v5.2.0)
+- 首次测试 20/22，两个 SonnetDB BookStore 测试在 Identity 种子阶段失败。旧迁移存储为 `DATETIME`，5.2.0 拒绝把含亚毫秒精度的原生 `DateTime2` 参数隐式写入旧列。保留原初始迁移，新增 `20261129154856_UseNativeTemporalColumns`，将 47 个时间列改为 Provider 当前的 `DATETIME2` / `DATETIMEOFFSET` 并更新快照。已用带代表性账户记录的旧库验证增量升级、原数据保留、独立进程重开及新写入的亚毫秒精度。EF CLI 10.0.5 在生成与复验时提示低于 EF 运行时 11.0.0，执行成功，最新快照与当前模型一致。[旧库复验回执](artifacts/a06-temporal-20261129-1a227fe48d1/receipt.json)
+- 最终根解决方案还原、格式检查、Release 构建、完整测试均退出 0。构建 0 警告、0 错误。实际发现 22 项并全部通过，含 8 项适配层仓储/UOW、10 项 SQLite 业务、1 项 Web 欢迎页、1 项 PostgreSQL 账户旅程和 2 项 SonnetDB BookStore 账户与 Passkey。三个支持程序集无独立用例。JSON 设计模型和 BookStore 建表脚本检查 5/5。#270–#273 加 CRUD 等独立合同共 9 次全部通过，#273 的幂等选项仍明确拒绝，普通脚本和顺序重复迁移通过。[全量测试日志](artifacts/a06-abp11-sonnetdb52/test-final.log) · [模型验证](artifacts/checks/a06-model-readiness-88a8903f758b4e6dbcf7c89113b484f1.json)
+- 本地打包 `SonnetDB.Abp.EntityFrameworkCore.0.1.0-alpha.1.nupkg`，SHA-256 `1688dfde231b89fbe8533b4800661886c3a38dd913fc84baa90776741a89330a`。独立项目用本地包源还原同一字节的候选包，并核对 79 个 NuGet.org 公共依赖来源。Release 消费构建与真实 ABP 仓储写入、另一个 UOW 读回均通过。[包](artifacts/a06-abp11-sonnetdb52/package/SonnetDB.Abp.EntityFrameworkCore.0.1.0-alpha.1.nupkg) · [消费验收](artifacts/a06-abp11-sonnetdb52-consumer/consumer-verification.json)
+- A06 仍在进行，13 个示例已导入，完整迁移验收 0/13。后续分别验证完整脚本部署、管理模块、远程 Server、恢复与迁移回退，以及其他示例和模型。首发范围限定嵌入式关系存储。A05 的适配层许可证、正式公开版本和发布授权仍待维护者确定，NuGet.org 尚无适配包。
+- PostgreSQL 容器在两次验证结束后恢复停止，测试前后的数据库名单一致。独立合同、旧库升级和消费者测试库已回收。BookStore 原有本地静态资源在门禁结束后按身份和哈希恢复，验证时使用的是干净安装的 477 个新资源。隔离包缓存、TRX、命令收据和本地候选包保存在忽略目录。
+
 ## 2026-10-14 A06 / #266 公开修复包消费
 
 本轮从干净main 8006cf2d527a5a46e06b205ddd03c69fe52e5674建立codex/a06-ef266-public-packages，沿用用户对#266代码交付、公开包批准后的消费者固定/复验与满足验收后关闭的授权。根依赖已固定NuGet.org的SonnetDB.EntityFrameworkCore 4.5.0-preview.ef266.5，来源为SonnetDB 1af23d8f299febfdf66b040ab3419980396acf46（#306合入2b079317）。使用仅NuGet.org的配置、全新D:\t\ef266pub5\nuget缓存和空fallback还原，未跨仓库ProjectReference、复制引擎源码或改共享包缓存。

@@ -7,6 +7,8 @@
 
 本仓库必要改动：
 
+2026-11-29：运行依赖与环境升级到官方 ABP 11.0.0、EF Core 11.0.0、LeptonX Lite 6.0.0 和 `net11.0`。PostgreSQL 对照显式选择 Npgsql EF Provider 11.0.0 以满足正式 EF Core 11 的版本范围。SonnetDB 使用 NuGet.org 的 5.2.0 并新增原生时间列迁移。以下版本和 195 个文件的来源属于 2026-10 导入记录。
+
 1. 依赖改为根 Directory.Packages.props 集中固定；ABP 与现有适配包统一到 10.7.0，EF Core 10.0.12，目标框架统一 net10.0；继承 Nullable、ImplicitUsings、TreatWarningsAsErrors。
 2. 使用公开 PostgreSQL/SQLite Provider 和本仓库 SonnetDB.Abp.EntityFrameworkCore，通过 Database:Provider 与 ConnectionStrings:Default 选择；不修改 ABP 框架或 SonnetDB 引擎。PostgreSQL 按 ABP 官方指导开启 Npgsql legacy timestamp 行为，保留示例的时间数据合同。
 3. PostgreSQL/SQLite/SonnetDB 各自使用标准 EF migrations 程序集；保留上游 SQL Server 历史文件。设计时与运行时共用 Provider 选择，显式生成迁移，不在运行时自动启动 ABP CLI 或寻找工作区。

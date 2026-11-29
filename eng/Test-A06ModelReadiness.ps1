@@ -43,8 +43,8 @@ if ($PlanOnly) {
 }
 
 $a06RequiredAssemblies = @(
-    'samples/SonnetDB.Abp.JsonColumnRepro/bin/Release/net10.0/SonnetDB.Abp.JsonColumnRepro.dll'
-    'samples/BookStore/src/Acme.BookStore.DbMigrator/bin/Release/net10.0/Acme.BookStore.DbMigrator.dll'
+    'samples/SonnetDB.Abp.JsonColumnRepro/bin/Release/net11.0/SonnetDB.Abp.JsonColumnRepro.dll'
+    'samples/BookStore/src/Acme.BookStore.DbMigrator/bin/Release/net11.0/Acme.BookStore.DbMigrator.dll'
 )
 foreach ($a06Assembly in $a06RequiredAssemblies) {
     if (-not [IO.File]::Exists((Join-Path $a06Root $a06Assembly))) {
